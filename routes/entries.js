@@ -4,6 +4,7 @@ import { asyncHandler } from "../asyncHandler.js";
 
 const router = Router();
 router.get("/", asyncHandler(entriesController.index));
+router.get("/:id/edit", asyncHandler(entriesController.edit));
 router.get("/:id", asyncHandler(entriesController.show));
 router.post("/", asyncHandler(entriesController.create));
 router.post("/classic", asyncHandler(entriesController.createClassic));

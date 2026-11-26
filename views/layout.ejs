@@ -1,12 +1,27 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <meta
+      name="htmx-config"
+      content='{
+        "timeout": 5000,
+        "responseHandling": [
+          { "code": "204", "swap": false },
+          { "code": "[23]..", "swap": true },
+          { "code": "[45]..", "swap": true, "error": true, "target": "#status", "swapOverride": "innerHTML" }
+        ]
+      }'
+    />
     <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title><%= title %></title>
     <link rel="stylesheet" href="/style.css" />
     <script src="https://unpkg.com/htmx.org@2.0.4"></script>
   </head>
-  <body>
+  <body
+    hx-on::send-error="document.querySelector('#status')?.textContent = 'Could not reach the server.'"
+    hx-on::timeout="document.querySelector('#status')?.textContent = 'The server did not answer within five seconds.'"
+  >
     <input type="checkbox" id="theme-toggle" class="theme-toggle" />
     <label for="theme-toggle">Dark mode</label>
 

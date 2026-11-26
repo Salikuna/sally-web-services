@@ -1,0 +1,46 @@
+<li id="entry-<%= entry.id %>" class="card">
+  <span class="entry-display">
+    <strong><%= entry.title %>:</strong>
+    <%= entry.body %>
+  </span>
+
+  <button
+    type="button"
+    class="edit-btn hover:bg-gray-200"
+    hx-get="/entries/<%= entry.id %>/edit"
+    hx-target="closest li"
+    hx-swap="outerHTML"
+  >
+    Edit
+  </button>
+
+  <button
+    type="button"
+    class="favorite-button"
+    aria-label="<%= entry.favorite ? 'Remove from favorites' : 'Add to favorites' %>"
+    aria-pressed="<%= entry.favorite %>"
+    hx-patch="/entries/<%= entry.id %>/favorite"
+    hx-target="closest li"
+    hx-swap="outerHTML"
+    hx-disabled-elt="this"
+  >
+    <%= entry.favorite ? '★' : '☆' %>
+  </button>
+
+  <button
+    type="button"
+    class="delete-btn hover:bg-red-100"
+    hx-delete="/entries/<%= entry.id %>"
+    hx-target="closest li"
+    hx-swap="outerHTML"
+    hx-confirm="Delete this entry?"
+    hx-disabled-elt="this"
+    hx-indicator="next .delete-indicator"
+  >
+    Delete
+  </button>
+
+  <span class="delete-indicator htmx-indicator text-sm text-gray-500"
+    >Deleting...</span
+  >
+</li>

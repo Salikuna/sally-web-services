@@ -1,0 +1,36 @@
+<li id="entry-<%= entry.id %>" class="card">
+  <form
+    class="flex flex-col gap-2 sm:flex-row sm:items-center"
+    hx-put="/entries/<%= entry.id %>"
+    hx-target="closest li"
+    hx-swap="outerHTML"
+  >
+    <input
+      type="text"
+      name="title"
+      value="<%= entry.title %>"
+      class="form-input"
+    />
+
+    <input
+      type="text"
+      name="body"
+      value="<%= entry.body %>"
+      class="form-input"
+    />
+
+    <button type="submit" class="rounded bg-teal-700 px-4 py-2 text-white">
+      Save
+    </button>
+
+    <button
+      type="button"
+      class="cancel-btn rounded border border-gray-300 px-4 py-2"
+      hx-get="/entries/<%= entry.id %>"
+      hx-target="closest li"
+      hx-swap="outerHTML"
+    >
+      Cancel
+    </button>
+  </form>
+</li>

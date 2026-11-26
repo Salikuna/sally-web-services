@@ -1,6 +1,17 @@
 import * as entriesService from "../services/entriesService.js";
 import { isValidId } from "../repositories/entriesRepository.js";
 
+const fromHtmx = (req) => req.get("HX-Request") === "true";
+
+// Return HTML-friendly errors for HTMX and JSON for API clients.
+const sendError = (req, res, { status, message }) => {
+  if (fromHtmx(req)) {
+    return res.status(status).send(message);
+  }
+
+  return res.status(status).json({ error: message });
+};
+
 const sendResult = (res, result, successStatus = 200) => {
   if (!result.ok) {
     return res.status(result.error.status).json({
@@ -31,6 +42,13 @@ export const show = async (req, res) => {
     : { ok: false };
 
   if (!result.ok) {
+    if (fromHtmx(req)) {
+      return sendError(req, res, {
+        status: 404,
+        message: "Entry not found",
+      });
+    }
+
     return res.status(404).render("layout", {
       title: "Error",
       page: "error",
@@ -38,16 +56,54 @@ export const show = async (req, res) => {
     });
   }
 
-  res.status(200).render("layout", {
+  if (fromHtmx(req)) {
+    return res.status(200).render("partials/entry", {
+      entry: result.value,
+    });
+  }
+
+  return res.status(200).render("layout", {
     title: result.value.title,
     page: "entry",
     entry: result.value,
   });
 };
 
+export const edit = async (req, res) => {
+  const { id } = req.params;
+
+  if (!isValidId(id)) {
+    return sendError(req, res, {
+      status: 400,
+      message: "id must be a valid id",
+    });
+  }
+
+  const result = await entriesService.getEntry(id);
+
+  if (!result.ok) {
+    return sendError(req, res, result.error);
+  }
+
+  return res.status(200).render("partials/entry-edit", {
+    entry: result.value,
+  });
+};
+
 export const create = async (req, res) => {
   const result = await entriesService.createEntry(req.body);
-  return sendResult(res, result, 201);
+
+  if (!result.ok) {
+    return sendError(req, res, result.error);
+  }
+
+  if (fromHtmx(req)) {
+    return res.status(201).render("partials/entry-created", {
+      entry: result.value,
+    });
+  }
+
+  return res.status(201).json(result.value);
 };
 
 export const createClassic = async (req, res) => {
@@ -64,11 +120,25 @@ export const update = async (req, res) => {
   const { id } = req.params;
 
   if (!isValidId(id)) {
-    return res.status(400).json({ error: "id must be a valid id" });
+    return sendError(req, res, {
+      status: 400,
+      message: "id must be a valid id",
+    });
   }
 
   const result = await entriesService.updateEntry(id, req.body);
-  return sendResult(res, result);
+
+  if (!result.ok) {
+    return sendError(req, res, result.error);
+  }
+
+  if (fromHtmx(req)) {
+    return res.status(200).render("partials/entry-saved", {
+      entry: result.value,
+    });
+  }
+
+  return res.status(200).json(result.value);
 };
 
 export const pin = async (req, res) => {
@@ -104,12 +174,23 @@ export const toggleFavorite = async (req, res) => {
   const { id } = req.params;
 
   if (!isValidId(id)) {
-    return res.status(400).json({
-      error: "id must be a valid id",
+    return sendError(req, res, {
+      status: 400,
+      message: "id must be a valid id",
     });
   }
 
   const result = await entriesService.toggleFavorite(id);
 
-  return sendResult(res, result);
+  if (!result.ok) {
+    return sendError(req, res, result.error);
+  }
+
+  if (fromHtmx(req)) {
+    return res.status(200).render("partials/entry", {
+      entry: result.value,
+    });
+  }
+
+  return res.status(200).json(result.value);
 };

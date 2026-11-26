@@ -1,40 +1,9 @@
-<form id="entry-form">
-  <input type="text" name="title" placeholder="Title">
-  <input type="text" name="body" placeholder="Body">
-  <button type="submit">Add entry</button>
-</form>
+<%- include('partials/entry-form') %>
+<%- include('partials/status') %>
 
 <ul id="entries" class="cards">
   <% entries.forEach((entry) => { %>
-    <li class="card"
-      data-id="<%= entry.id %>"
-      data-title="<%= entry.title %>"
-      data-body="<%= entry.body %>">
-
-      <span class="entry-display">
-        <strong><%= entry.title %>:</strong>
-        <%= entry.body %>
-      </span>
-
-      <button type="button" class="edit-btn">Edit</button>
-
-      <button type="button" class="favorite-button"
-        aria-label="<%= entry.favorite ? 'Remove from favorites' : 'Add to favorites' %>"
-        aria-pressed="<%= entry.favorite %>">
-        <%= entry.favorite ? '★' : '☆' %>
-      </button>
-      <button
-        type="button"
-        class="delete-btn"
-        hx-delete="/entries/<%= entry.id %>"
-        hx-target="closest li"
-        hx-swap="outerHTML"
-        hx-confirm="Delete this entry?"
-        hx-disabled-elt="this"
-        hx-indicator="closest li"
-      >Delete</button>
-      <span class="delete-indicator htmx-indicator">Deleting...</span>
-    </li>
+    <%- include('partials/entry', { entry }) %>
   <% }); %>
 </ul>
 
@@ -47,5 +16,3 @@
     <button type="submit">Add entry the classic way</button>
   </form>
 </section>
-
-<script src="/app.js" defer></script>

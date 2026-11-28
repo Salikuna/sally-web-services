@@ -5,15 +5,20 @@
     hx-target="closest li"
     hx-swap="outerHTML"
   >
+    <label for="edit-title-<%= entry.id %>" class="sr-only">Title</label>
     <input
       type="text"
+      autofocus
+      id="edit-title-<%= entry.id %>"
       name="title"
       value="<%= entry.title %>"
       class="form-input"
     />
 
+    <label for="edit-body-<%= entry.id %>" class="sr-only">Body</label>
     <input
       type="text"
+      id="edit-body-<%= entry.id %>"
       name="body"
       value="<%= entry.body %>"
       class="form-input"

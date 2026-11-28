@@ -15,6 +15,7 @@
   </button>
 
   <button
+    id="favorite-<%= entry.id %>"
     type="button"
     class="favorite-button"
     aria-label="<%= entry.favorite ? 'Remove from favorites' : 'Add to favorites' %>"
@@ -29,7 +30,7 @@
 
   <button
     type="button"
-    class="delete-btn hover:bg-red-100"
+    class="delete-btn hover:bg-red-100 hover:text-red-800"
     hx-delete="/entries/<%= entry.id %>"
     hx-target="closest li"
     hx-swap="outerHTML"

@@ -154,20 +154,20 @@ export const pin = async (req, res) => {
 
 export const destroy = async (req, res) => {
   const { id } = req.params;
-
   if (!isValidId(id)) {
-    return res.status(400).json({ error: "id must be a valid id" });
-  }
-
-  const result = await entriesService.deleteEntry(id);
-
-  if (!result.ok) {
-    return res.status(result.error.status).json({
-      error: result.error.message,
+    return sendError(req, res, {
+      status: 400,
+      message: "id must be a valid id",
     });
   }
+  const result = await entriesService.deleteEntry(id);
+  if (!result.ok) return sendError(req, res, result.error);
 
-  return res.status(200).send("");
+  if (fromHtmx(req)) {
+    res.status(200).render("partials/entry-deleted");
+    return;
+  }
+  res.status(200).send("");
 };
 
 export const toggleFavorite = async (req, res) => {

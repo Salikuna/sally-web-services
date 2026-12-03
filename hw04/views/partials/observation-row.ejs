@@ -1,0 +1,31 @@
+<li id="observation-<%= observation.id %>" class="observation-row">
+  <div>
+    <strong><%= observation.treeId %></strong>
+    <span class="phenophase-badge phase-<%= observation.phenophase.replaceAll(' ', '-') %>">
+      <%= observation.phenophase %>
+    </span>
+    <span><%= observation.date %></span>
+    <span><%= observation.percent ?? 'N/A' %>%</span>
+  </div>
+
+  <% if (observation.confirmed) { %>
+    <span class="confirmed-badge">Confirmed</span>
+  <% } else { %>
+    <button
+      type="button"
+      hx-put="/observations/<%= observation.id %>/confirm"
+      hx-target="closest li"
+      hx-swap="outerHTML"
+      class="confirm-button"
+    >Confirm</button>
+  <% } %>
+  <button
+    type="button"
+    hx-delete="/observations/<%= observation.id %>"
+    hx-target="closest li"
+    hx-swap="outerHTML"
+    class="delete-button"
+  >
+    Delete
+  </button>
+</li>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Harvard Forest Phenology Tracker</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="https://unpkg.com/htmx.org@2.0.4" defer></script>
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main class="container">
+    <h1>Harvard Forest Phenology Tracker</h1>
+    <p>Track seasonal changes in Harvard Forest's trees.</p>
+
+    <section>
+      <h2>Monitored Trees</h2>
+      <ul>
+        <% trees.forEach((tree) => { %>
+          <li><%= tree.treeId %> — <%= tree.species %></li>
+        <% }); %>
+      </ul>
+    </section>
+
+    <section>
+      <h2>Add an Observation</h2>
+
+      <form id="observation-form">
+        <label for="treeId">Tree</label>
+        <select id="treeId" name="treeId" required>
+          <% trees.forEach((tree) => { %>
+            <option value="<%= tree.treeId %>">
+              <%= tree.treeId %> — <%= tree.species %>
+            </option>
+          <% }); %>
+        </select>
+
+        <label for="phenophase">Phenophase</label>
+        <select id="phenophase" name="phenophase" required>
+          <% for (const phase of phenophases) { %>
+            <option value="<%= phase %>"><%= phase %></option>
+          <% } %>
+        </select>
+
+        <label for="date">Date</label>
+        <input id="date" name="date" type="date" required>
+
+        <label for="percent">Percent</label>
+        <input id="percent" name="percent" type="number" min="0" max="100">
+
+        <button type="submit">Add Observation</button>
+      </form>
+      <p id="form-message" role="status"></p>
+    </section>
+
+    <section>
+      <h2>Observations</h2>
+      <ul id="observations-list">
+        <% observations.forEach((observation) => { %>
+          <%- include('partials/observation-row', { observation }) %>
+        <% }); %>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
